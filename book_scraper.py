@@ -2,7 +2,6 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import concurrent.futures
-import time
 
 
 BASE_URL = "https://books.toscrape.com/"
@@ -31,12 +30,11 @@ def scrape_genres():
         genre_name = link.text.strip()
         relative_url = link.get('href')
         absolute_url = urljoin(BASE_URL, relative_url)  #使用urljoin可判讀網址，避免出現//等bug
-        genres_data.append({'name': genre_name,'url': absolute_url})
+        genres_data.append({'genre_name': genre_name,'url': absolute_url})
         # print(f"{genre_name} => {absolute_url}")
     
     return genres_data
 
-# scrape_genres()
 
 def get_book_url_in_genres(genre_url):
     book_urls = []
@@ -66,40 +64,3 @@ def get_book_url_in_genres(genre_url):
             break
 
     return book_urls
-
-if __name__ == "__main__": 
-    print("Start synchronous crawler!")
-    start_time_sync = time.time()
-
-    for url in scrape_genres():
-        get_book_url_in_genres(url['url'])
-
-    end_time_sync = time.time()
-    sync_duration = end_time_sync - start_time_sync
-    print("Synchronous crawler finished!")
-
-
-if __name__ == "__main__":
-    print("Start threading!")
-    start_time_thread = time.time()
-    
-    genres = scrape_genres()
-    genre_urls = [genre['url'] for genre in genres] #gather all urls of genres
-    
-    all_book_urls = []
-    
-    MAX_WORKER = 5
-    print(f"Use {MAX_WORKER} to crawl")
-
-    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKER) as executor:
-        results = executor.map(get_book_url_in_genres, genre_urls)
-        for book_urls_in_one_genre in results:
-            all_book_urls.extend(book_urls_in_one_genre)
-
-    end_time_thread = time.time()    # 停止碼錶
-    thread_duration = end_time_thread - start_time_thread
-    print("Threading finished!")
-
-if __name__ == "__main__":
-    print(f"Synchronous crawler took: {sync_duration} seconds.")
-    print(f"Threading crawler took: {thread_duration} seconds.")
