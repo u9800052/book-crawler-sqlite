@@ -1,6 +1,4 @@
 # A Demo of Web Crawler, SQLite, and Threading
-改名為Concurrent-Book-Sales-Scraper
-
 
 此Repository以[Books to Scrape](https://books.toscrape.com/)網站為資料來源，練習與展示靜態網頁資料爬取技能，該網站開放網頁爬蟲使用，此Repo程式均在合理使用範圍。
 
