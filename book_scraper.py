@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 import concurrent.futures
+import re
 
 
 BASE_URL = "https://books.toscrape.com/"
@@ -64,3 +65,61 @@ def get_book_url_in_genres(genre_url):
             break
 
     return book_urls
+
+
+def scrape_book_details(book_url):
+    soup = get_soup(book_url)
+    if not soup:
+        return None
+    
+    title = soup.select_one('h1').text.strip() if soup.select_one('h1') else ''
+    
+    # 提取價格 - 使用正則表達式清理字符串
+    price_text = soup.select_one('.price_color').text.strip() if soup.select_one('.price_color') else ''
+    price = 0.0
+    if price_text:
+        # 提取所有數字和小數點
+        price_match = re.search(r'[\d.]+', price_text)
+        if price_match:
+            try:
+                price = float(price_match.group())
+            except ValueError:
+                price = 0.0
+    
+    # 提取評分 - 根據星級數
+    star_mapping = {'One': 1, 'Two': 2, 'Three': 3, 'Four': 4, 'Five': 5}
+    rating_elem = soup.select_one('.star-rating')
+    rate = 0
+    if rating_elem:
+        rating_class = rating_elem.get('class', [])
+        for key, value in star_mapping.items():
+            if key in rating_class:
+                rate = value
+                break
+    
+    description = soup.select_one('#product_description + p').text.strip() if soup.select_one('#product_description + p') else ''
+    
+    # 提取UPC和庫存 - 使用 find 方法而不是 CSS 選擇器
+    upc = ''
+    availability = ''
+    table = soup.find('table', {'class': 'table table-striped'})
+    if table:
+        rows = table.find_all('tr')
+        for row in rows:
+            th = row.find('th')
+            td = row.find('td')
+            if th and td:
+                if 'UPC' in th.text:
+                    upc = td.text.strip()
+                elif 'Availability' in th.text:
+                    availability = td.text.strip()
+    
+    return {
+        'title': title,
+        'url': book_url,
+        'price': price,
+        'rate': rate,
+        'description': description,
+        'upc': upc,
+        'availability': availability
+    }
