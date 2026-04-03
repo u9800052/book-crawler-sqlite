@@ -40,14 +40,27 @@ def insert_genre_urls(db_name, genre_data):
     print('Successfully inserted genre URLs!')
 
 def insert_book_urls(db_name, book_url):
+    """插入書籍URL，自動去除重複"""
     conn = sqlite3.connect(db_name)
     cursor = conn.cursor()
-    insert_query = "INSERT INTO books (url, content_scrapped) VALUES (?, ?)"
-    book_url_data = [(url, 0) for url in book_url]
-    cursor.executemany(insert_query, book_url_data)
-    conn.commit()
+    
+    # 獲取數據庫中已存在的 URL
+    cursor.execute('SELECT url FROM books')
+    existing_urls = {row[0] for row in cursor.fetchall()}
+    
+    # 過濾出新 URL
+    new_urls = [url for url in book_url if url not in existing_urls]
+    
+    if new_urls:
+        insert_query = "INSERT INTO books (url, content_scrapped) VALUES (?, ?)"
+        book_url_data = [(url, 0) for url in new_urls]
+        cursor.executemany(insert_query, book_url_data)
+        conn.commit()
+        print(f'Successfully inserted {len(new_urls)} new book URLs! (Skipped {len(book_url) - len(new_urls)} duplicates)')
+    else:
+        print('No new book URLs to insert.')
+    
     conn.close()
-    print('Successfully inserted book URLs!')
 
 
 def update_book_details(db_name, book_id, book_detail):
