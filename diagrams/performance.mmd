@@ -1,0 +1,11 @@
+graph LR
+    A[Single Thread] --> B[Sequential Processing]
+    B --> C[Time: ~5-10 minutes]
+
+    D[Multi Thread<br/>15 workers] --> E[Concurrent Processing]
+    E --> F[Time: ~1.5-3 minutes]
+
+    G[Performance Gain] --> H[3x Faster]
+
+    style D fill:#4caf50,color:#fff
+    style H fill:#ff9800,color:#fff

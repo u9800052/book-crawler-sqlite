@@ -1,0 +1,14 @@
+graph TD
+    A[Start] --> B[Create Database<br/>Schema]
+    B --> C[Scrape Book<br/>Genres]
+    C --> D[Store Genres<br/>in DB]
+    D --> E[Read All<br/>Genre URLs]
+    E --> F[Concurrent Scraping<br/>ThreadPoolExecutor]
+    F --> G[Collect Book URLs<br/>from All Genres]
+    G --> H[Scrape Individual<br/>Book Details]
+    H --> I[Store Book Data<br/>in SQLite]
+    I --> J[Data Collection<br/>Complete ✅]
+
+    style F fill:#e1f5fe
+    style H fill:#e1f5fe
+    style J fill:#4caf50,color:#fff
