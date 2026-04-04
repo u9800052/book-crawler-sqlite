@@ -84,3 +84,4 @@ if unscraped_books:
         print(f"\nCompleted: {successful}/{len(unscraped_books)} books scraped successfully")
 else:
     print("All books have been scraped!")
+    
